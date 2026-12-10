@@ -22,12 +22,12 @@
     return "★".repeat(count) + "☆".repeat(5 - count);
   }
 
-  function avatarHtml(botId, size = "", statusOverride = null) {
+  function avatarHtml(botId, size = "", statusOverride = null, pulsing = false) {
     const bot = store.getState().bots[botId];
     if (!bot) return "";
     const st = statusOverride || bot.status;
     return `
-      <span class="squad-avatar ${size}">
+      <span class="squad-avatar ${size} ${pulsing ? "pulsing" : ""}">
         <img src="${esc(bot.avatar)}" alt="${esc(bot.name)}" />
         <span class="status-dot ${esc(st)}"></span>
       </span>
@@ -36,54 +36,46 @@
 
   // ==================== ATTRIBUTED OPENUI CARDS INSIDE PETRA ====================
   function renderBgProgressCard(s) {
-    const isDone = s.onboardingStep >= 4;
+    const t = s.squadTasks;
+    const allDone = t.machu.status === "done" && t.angkor.status === "done" && t.greenwich.status === "done";
     const rows = [
-      {
-        bot: "machu",
-        text: isDone
-          ? "Machu finished scanning 5 Soho rivals & Deliveroo/Uber Eats"
-          : "Machu scanning 5 Soho rivals & Deliveroo/Uber Eats...",
-        badge: isDone ? `<span class="badge success">Ready</span>` : `<span class="badge info">Scanning</span>`
-      },
-      {
-        bot: "angkor",
-        text: isDone
-          ? "Angkor extracted 7 dishes, allergens & hero visuals (no ordering)"
-          : "Angkor extracting dishes & hero visuals...",
-        badge: isDone ? `<span class="badge success">Ready</span>` : `<span class="badge info">Building</span>`
-      },
-      {
-        bot: "greenwich",
-        text: isDone
-          ? "Greenwich synced 214 Google reviews & drafted brand-voice replies"
-          : "Greenwich syncing Google reviews...",
-        badge: isDone ? `<span class="badge success">Ready</span>` : `<span class="badge info">Syncing</span>`
-      }
+      { bot: "machu", name: "Machu", role: "Market Intel", task: t.machu },
+      { bot: "angkor", name: "Angkor", role: "Interactive Menu", task: t.angkor },
+      { bot: "greenwich", name: "Greenwich", role: "Google Maps & Reviews", task: t.greenwich }
     ];
 
     return `
-      <div class="openui-card">
+      <div class="openui-card ${allDone ? "approved" : ""}">
         <div class="openui-card-head">
           <div class="openui-attribution">
-            <span>Background Squad Activity</span>
-            <span class="attr-tag">3 Specialists Running Quietly</span>
+            <span>⚡ Squad Dispatch · Working in Parallel</span>
+            <span class="attr-tag">3 Background Specialists</span>
           </div>
-          <span class="badge ${isDone ? "success" : "info"}">${isDone ? "All 3 Complete" : "In Progress"}</span>
+          <span class="badge ${allDone ? "success" : "info"}">${allDone ? "Ready ✓" : "Working…"}</span>
         </div>
         <div class="openui-card-body">
           <div class="bg-progress-list">
             ${rows
-              .map(
-                (r) => `
-              <div class="bg-progress-row">
-                <div class="bg-progress-left">
-                  ${avatarHtml(r.bot, "sm", isDone ? "done" : "running")}
-                  <span>${esc(r.text)}</span>
+              .map((r) => {
+                const isRunning = r.task.status === "running";
+                const isDone = r.task.status === "done";
+                return `
+                <div class="bg-progress-row">
+                  <div class="bg-progress-top">
+                    <div class="bg-progress-left">
+                      ${avatarHtml(r.bot, "sm", isDone ? "done" : "running", isRunning)}
+                      <strong style="color:var(--ts-text-emphasis)">${esc(r.name)}</strong>
+                      <span style="font-size:11.5px;color:var(--ts-text-tertiary)">· ${esc(r.role)}</span>
+                    </div>
+                    <span class="badge ${isDone ? "success" : "info"}">${isDone ? "Ready ✓" : `${r.task.progress}%`}</span>
+                  </div>
+                  <div class="bg-progress-caption">${esc(r.task.caption)}</div>
+                  <div class="progress-track">
+                    <div class="progress-fill ${isDone ? "done" : ""}" style="width:${r.task.progress}%"></div>
+                  </div>
                 </div>
-                ${r.badge}
-              </div>
-            `
-              )
+              `;
+              })
               .join("")}
           </div>
         </div>
@@ -181,13 +173,30 @@
               <strong style="color:var(--ts-text-emphasis)">⚡ Proactive Counter-Offer: ${esc(promo.title)}</strong>
               ${
                 isApproved
-                  ? `<span class="badge success">✓ Live on Angkor &amp; Greenwich</span>`
+                  ? `<span class="badge success">Published ✓</span>`
+                  : promo.status === "executing"
+                  ? `<span class="badge info">Publishing…</span>`
                   : isSkipped
                   ? `<span class="badge neutral">Skipped</span>`
                   : `<span class="badge warning">1-Tap Approval</span>`
               }
             </div>
             <div style="font-size:12.5px;color:var(--ts-text-secondary);line-height:18px;">${esc(promo.googlePostCopy)}</div>
+            ${
+              promo.status === "executing"
+                ? `
+              <div class="exec-status-bar">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span>${esc(promo.execCaption)}</span>
+                  <span style="font-family:var(--ts-font-mono);font-size:11px;">${promo.execProgress}%</span>
+                </div>
+                <div class="progress-track" style="margin-top:0;">
+                  <div class="progress-fill" style="width:${promo.execProgress}%"></div>
+                </div>
+              </div>
+            `
+                : ""
+            }
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px;">
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${
@@ -197,6 +206,8 @@
                   <button type="button" class="btn btn-outline btn-sm" data-edit-approval="app-lunch-promo">Edit</button>
                   <button type="button" class="btn btn-soft btn-sm" data-skip="app-lunch-promo">Skip</button>
                 `
+                    : promo.status === "executing"
+                    ? `<span style="font-size:12px;color:var(--ts-info-surface-text);">Dispatching across specialists…</span>`
                     : `<span style="font-size:12px;color:var(--ts-text-secondary);">${isApproved ? "Banner synced to Angkor & Offer Post live on Greenwich." : "Archived in Petra memory."}</span>`
                 }
               </div>
@@ -320,7 +331,9 @@
               <strong>Marcus T. <span class="stars">${renderStars(2)}</span> <span style="font-weight:400;color:var(--ts-text-tertiary)">· Friday night</span></strong>
               ${
                 isReplied
-                  ? `<span class="badge success">✓ Reply Published</span>`
+                  ? `<span class="badge success">Replied · Owner Approved ✓</span>`
+                  : revCard.status === "executing"
+                  ? `<span class="badge info">Posting…</span>`
                   : revCard.status === "skipped"
                   ? `<span class="badge neutral">Skipped</span>`
                   : `<span class="badge warning">Escalated (1–3★ Guardrail)</span>`
@@ -332,7 +345,19 @@
               ${esc(revCard.replyDraft)}
             </div>
             ${
-              revCard.status === "pending"
+              revCard.status === "executing"
+                ? `
+              <div class="exec-status-bar">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span>${esc(revCard.execCaption)}</span>
+                  <span style="font-family:var(--ts-font-mono);font-size:11px;">${revCard.execProgress}%</span>
+                </div>
+                <div class="progress-track" style="margin-top:0;">
+                  <div class="progress-fill" style="width:${revCard.execProgress}%"></div>
+                </div>
+              </div>
+            `
+                : revCard.status === "pending"
                 ? `
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
                 <button type="button" class="btn btn-primary btn-sm" data-approve="app-review-2star">✓ Approve Reply</button>
@@ -383,23 +408,24 @@
 
   // ==================== COMPOSER QUICK CHIPS ====================
   function renderQuickChips(s) {
+    const dis = s.isBusy ? "disabled" : "";
     if (s.onboardingStep === 1) {
       return `
-        <button type="button" class="prompt-chip primary-chip" data-quick-send="Saffron & Cedar — Soho, London">
+        <button type="button" class="prompt-chip primary-chip" ${dis} data-quick-send="Saffron & Cedar — Soho, London">
           ✨ Saffron &amp; Cedar — Soho, London
         </button>
       `;
     }
     if (s.onboardingStep === 2) {
       return `
-        <button type="button" class="prompt-chip primary-chip" data-quick-send="Upload existing PDF menu + link Google Maps">
+        <button type="button" class="prompt-chip primary-chip" ${dis} data-quick-send="Upload existing PDF menu + link Google Maps">
           📄 Upload existing PDF menu + link Google Maps
         </button>
       `;
     }
     if (s.onboardingStep === 3) {
       return `
-        <button type="button" class="prompt-chip primary-chip" data-quick-send="Auto-reply 4–5★, ask me on 1–3★ & promos, require my sign-off on allergy/Kosher tags">
+        <button type="button" class="prompt-chip primary-chip" ${dis} data-quick-send="Auto-reply 4–5★, ask me on 1–3★ & promos, require my sign-off on allergy/Kosher tags">
           🛡️ Auto-reply 4–5★, ask me on 1–3★ &amp; promos, require sign-off on allergy/Kosher tags
         </button>
       `;
@@ -409,16 +435,15 @@
     const lambLabel = lamb && lamb.soldOut ? "Put Charcoal Lamb Platter back in stock" : "Mark Charcoal Lamb Platter sold out";
 
     return `
-      <button type="button" class="prompt-chip" data-quick-send="${esc(lambLabel)}">🔥 ${esc(lambLabel)}</button>
-      <button type="button" class="prompt-chip" data-quick-send="Show me this week's competitor pulse">📊 Show me this week's competitor pulse</button>
-      <button type="button" class="prompt-chip" data-open-angkor-modal>✨ Test Interactive Menu</button>
-      <button type="button" class="prompt-chip" data-quick-send="Publish a 10% off weekend mezze board post">📣 Publish weekend mezze post</button>
+      <button type="button" class="prompt-chip" ${dis} data-quick-send="${esc(lambLabel)}">🔥 ${esc(lambLabel)}</button>
+      <button type="button" class="prompt-chip" ${dis} data-quick-send="Show me this week's competitor pulse">📊 Show me this week's competitor pulse</button>
+      <button type="button" class="prompt-chip" ${dis} data-open-angkor-modal>✨ Test Interactive Menu</button>
+      <button type="button" class="prompt-chip" ${dis} data-quick-send="Publish a 10% off weekend mezze board post">📣 Publish weekend mezze post</button>
     `;
   }
 
   // ==================== MAIN PETRA STAGE ====================
   function renderPetraStage(s) {
-    // Update topbar workspace pill & shortcut button
     document.getElementById("workspace-name").textContent = s.restaurantDisplay;
     document.getElementById("workspace-sub").textContent = `· ${s.neighborhoodDisplay}`;
 
@@ -431,7 +456,7 @@
       shortcutBtn.dataset.shortcutAction = "restart";
     }
 
-    const bgLabel = (st) => (st === "running" ? "Working..." : st === "done" ? "Synced" : "Standby");
+    const bgLabel = (st) => (st === "running" ? "Working…" : st === "done" ? "Ready ✓" : "Standby");
     const bgClass = (st) => (st === "running" ? "active" : st === "done" ? "done" : "");
 
     const stage = document.getElementById("petra-stage");
@@ -440,7 +465,7 @@
         <!-- Passive Background Squad Header (NO navigation tabs) -->
         <div class="petra-header-bar">
           <div class="petra-identity">
-            ${avatarHtml("petra", "lg", "done")}
+            ${avatarHtml("petra", "lg", s.petraThinking ? "running" : "done", Boolean(s.petraThinking))}
             <div>
               <div style="font-size:14.5px;font-weight:600;color:var(--ts-text-emphasis);">Petra · Your Restaurant Squad</div>
               <div style="font-size:12px;color:var(--ts-text-secondary);">Single owner interface · Specialists report strictly through Petra</div>
@@ -493,6 +518,22 @@
               `;
             })
             .join("")}
+
+          ${
+            s.petraThinking
+              ? `
+            <div class="chat-msg bot" id="petra-thinking-msg">
+              ${avatarHtml("petra", "", "running", true)}
+              <div class="chat-msg-body">
+                <div class="thinking-bubble">
+                  <span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                  <span>${esc(s.petraThinking.label)}</span>
+                </div>
+              </div>
+            </div>
+          `
+              : ""
+          }
         </div>
 
         <!-- Quick Chips + Composer -->
@@ -503,10 +544,11 @@
               type="text"
               class="composer-input"
               id="petra-input"
-              placeholder="${s.onboardingStep < 4 ? "Tap a quick reply above or type your answer..." : "Message Petra (e.g. Mark Charcoal Lamb Platter sold out...)"}"
+              ${s.isBusy ? "disabled" : ""}
+              placeholder="${s.isBusy ? "Petra is working…" : s.onboardingStep < 4 ? "Tap a quick reply above or type your answer..." : "Message Petra (e.g. Mark Charcoal Lamb Platter sold out...)"}"
               autocomplete="off"
             />
-            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            <button type="submit" class="btn btn-primary btn-sm" ${s.isBusy ? "disabled" : ""}>Send</button>
           </form>
         </div>
       </div>
@@ -638,7 +680,18 @@
           : ""
       }
 
-      <div class="menu-grid ${isRtl ? "rtl-text" : ""}">
+      ${
+        s.angkorEvaluating
+          ? `
+        <div class="d1-eval-banner" role="status">
+          <span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>${esc(s.angkorEvalText)}</span>
+        </div>
+      `
+          : ""
+      }
+
+      <div class="menu-grid ${isRtl ? "rtl-text" : ""} ${s.angkorEvaluating ? "evaluating" : ""}">
         ${visibleDishes
           .map((d) => {
             const allergens = d.ingredients.filter((i) => i.allergen).map((i) => i.allergenLabel);

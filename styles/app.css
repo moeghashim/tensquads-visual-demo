@@ -1048,8 +1048,162 @@ dialog.ts-dialog::backdrop {
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== MULTI-AGENT LOADING & EXECUTION STATES ==================== */
+.thinking-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--ts-radius-xl);
+  background: var(--ts-surface);
+  border: 1px solid var(--ts-border);
+  font-size: 13px;
+  color: var(--ts-text-secondary);
+  box-shadow: var(--ts-shadow-100);
+}
+
+.thinking-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.thinking-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ts-blue-400);
+  animation: dotBounce 1.1s infinite ease-in-out;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
+  40% { transform: scale(1.15); opacity: 1; }
+}
+
+/* Pulsing ring on working specialist avatars */
+.squad-avatar.pulsing::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--ts-blue-400);
+  opacity: 0.7;
+  animation: ringPulse 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes ringPulse {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+/* Animated Progress Bar inside Squad Dispatch & Inline Execution */
+.progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ts-surface-tertiary);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ts-blue-400), var(--ts-purple-400));
+  transition: width 0.55s var(--ts-ease-enter), background 0.3s ease;
+}
+
+.progress-fill.done {
+  background: var(--ts-green-400);
+}
+
+.bg-progress-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.bg-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bg-progress-caption {
+  font-size: 12px;
+  color: var(--ts-text-secondary);
+  padding-left: 30px;
+  transition: opacity 0.2s ease;
+}
+
+/* Inline execution pill inside approval cards */
+.exec-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-info-surface);
+  border: 1px solid var(--ts-blue-200);
+  font-size: 12.5px;
+  color: var(--ts-info-surface-text);
+  font-weight: 500;
+}
+
+/* Decision 1 micro-shimmer inside Angkor modal */
+.d1-eval-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--ts-radius-lg);
+  background: var(--ts-discovery-surface);
+  border: 1px solid var(--ts-purple-300);
+  color: var(--ts-discovery-surface-text);
+  font-family: var(--ts-font-mono);
+  font-size: 11.5px;
+  animation: fadeUp 0.16s var(--ts-ease-enter);
+}
+
+.menu-grid.evaluating {
+  opacity: 0.48;
+  filter: blur(0.6px);
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.prompt-chip:disabled,
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.bg-bot-pill.active {
+  animation: subtlePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes subtlePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2, 133, 255, 0.22); }
+  50% { box-shadow: 0 0 0 4px rgba(2, 133, 255, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dots span,
+  .squad-avatar.pulsing::after,
+  .bg-bot-pill.active,
+  .voice-bar.speaking .voice-wave span {
+    animation: none;
+  }
 }
 
 /* ==================== RESPONSIVE ==================== */
