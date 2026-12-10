@@ -1,0 +1,270 @@
+/* tensquads Design System Tokens
+ * Matched directly from https://tensquads-ui-preview.mohanadgh.workers.dev/
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ts-gray-0: #fff;
+  --ts-gray-25: #fcfcfc;
+  --ts-gray-50: #f9f9f9;
+  --ts-gray-75: #f3f3f3;
+  --ts-gray-100: #ededed;
+  --ts-gray-150: #dfdfdf;
+  --ts-gray-200: #cdcdcd;
+  --ts-gray-250: #b9b9b9;
+  --ts-gray-300: #afafaf;
+  --ts-gray-350: #9f9f9f;
+  --ts-gray-400: #8f8f8f;
+  --ts-gray-450: #767676;
+  --ts-gray-500: #5d5d5d;
+  --ts-gray-550: #4f4f4f;
+  --ts-gray-600: #414141;
+  --ts-gray-650: #393939;
+  --ts-gray-700: #303030;
+  --ts-gray-750: #282828;
+  --ts-gray-800: #212121;
+  --ts-gray-850: #1c1c1c;
+  --ts-gray-900: #181818;
+  --ts-gray-925: #161616;
+  --ts-gray-950: #131313;
+  --ts-gray-975: #101010;
+  --ts-gray-1000: #0d0d0d;
+
+  --ts-blue-25: #f5faff;
+  --ts-blue-50: #e5f3ff;
+  --ts-blue-75: #cce6ff;
+  --ts-blue-100: #99ceff;
+  --ts-blue-200: #66b5ff;
+  --ts-blue-300: #339cff;
+  --ts-blue-400: #0285ff;
+  --ts-blue-500: #0169cc;
+  --ts-blue-600: #004f99;
+  --ts-blue-700: #003f7a;
+  --ts-blue-800: #013566;
+  --ts-blue-a25: #0285ff0a;
+  --ts-blue-a50: #0285ff21;
+
+  --ts-green-25: #edfaf2;
+  --ts-green-50: #d9f4e4;
+  --ts-green-400: #04b84c;
+  --ts-green-500: #00a240;
+  --ts-green-600: #008635;
+  --ts-green-700: #00692a;
+  --ts-green-a25: #04b84c14;
+  --ts-green-a50: #04b84c26;
+
+  --ts-red-25: #fff0f0;
+  --ts-red-400: #fa423e;
+  --ts-red-500: #e02e2a;
+  --ts-red-600: #ba2623;
+  --ts-red-700: #911e1b;
+  --ts-red-a25: #fa423e14;
+  --ts-red-a50: #fa423e29;
+
+  --ts-orange-25: #fff5f0;
+  --ts-orange-400: #fb6a22;
+  --ts-orange-500: #e25507;
+  --ts-orange-600: #b9480d;
+  --ts-orange-700: #923b0f;
+  --ts-orange-a25: #fb6a2212;
+  --ts-orange-a50: #fb6a2229;
+
+  --ts-yellow-400: #ffc300;
+  --ts-yellow-500: #e0ac00;
+  --ts-yellow-700: #916f00;
+  --ts-yellow-800: #6e5400;
+  --ts-yellow-a25: #ffc30014;
+  --ts-yellow-a50: #ffc30026;
+
+  --ts-purple-200: #be95fa;
+  --ts-purple-300: #ad7bf9;
+  --ts-purple-400: #924ff7;
+  --ts-purple-500: #8046d9;
+  --ts-purple-600: #6b3ab4;
+  --ts-purple-700: #532d8d;
+  --ts-purple-a25: #924ff70f;
+  --ts-purple-a50: #924ff726;
+
+  --ts-alpha-02: #0d0d0d05;
+  --ts-alpha-04: #0d0d0d0a;
+  --ts-alpha-05: #0d0d0d0d;
+  --ts-alpha-06: #0d0d0d0f;
+  --ts-alpha-08: #0d0d0d14;
+  --ts-alpha-10: #0d0d0d1a;
+  --ts-alpha-12: #0d0d0d1f;
+  --ts-alpha-15: #0d0d0d26;
+  --ts-alpha-16: #0d0d0d29;
+  --ts-alpha-20: #0d0d0d33;
+
+  --ts-canvas: var(--ts-gray-75);
+  --ts-surface: var(--ts-gray-0);
+  --ts-surface-secondary: var(--ts-gray-50);
+  --ts-surface-tertiary: var(--ts-gray-75);
+  --ts-surface-elevated: var(--ts-gray-0);
+  --ts-panel: #fcfcfc;
+  --ts-panel-border: #ededed;
+  --ts-text: var(--ts-gray-750);
+  --ts-text-secondary: var(--ts-gray-500);
+  --ts-text-tertiary: var(--ts-gray-400);
+  --ts-text-emphasis: var(--ts-gray-1000);
+  --ts-text-inverse: var(--ts-gray-0);
+  --ts-border-subtle: var(--ts-alpha-05);
+  --ts-border: var(--ts-alpha-10);
+  --ts-border-strong: var(--ts-alpha-15);
+  --ts-ring: var(--ts-blue-500);
+
+  --ts-primary-solid: var(--ts-gray-900);
+  --ts-primary-solid-hover: var(--ts-gray-700);
+  --ts-primary-soft: var(--ts-gray-100);
+  --ts-primary-soft-hover: var(--ts-gray-150);
+  --ts-primary-outline-border: var(--ts-alpha-16);
+  --ts-primary-outline-hover: var(--ts-alpha-04);
+  --ts-ghost-hover: var(--ts-alpha-08);
+  --ts-input-bg: var(--ts-alpha-06);
+  --ts-segmented-track: var(--ts-gray-100);
+  --ts-segmented-thumb: var(--ts-gray-0);
+  --ts-backdrop: #0000004d;
+
+  --ts-info-text: var(--ts-blue-500);
+  --ts-info-surface: var(--ts-blue-a25);
+  --ts-info-surface-text: var(--ts-blue-600);
+  --ts-warning-text: var(--ts-orange-700);
+  --ts-warning-surface: var(--ts-orange-a25);
+  --ts-warning-surface-text: var(--ts-orange-700);
+  --ts-caution-surface: var(--ts-yellow-a25);
+  --ts-caution-surface-text: var(--ts-yellow-800);
+  --ts-danger-text: var(--ts-red-700);
+  --ts-danger-surface: var(--ts-red-a25);
+  --ts-danger-surface-text: var(--ts-red-600);
+  --ts-success-text: var(--ts-green-700);
+  --ts-success-surface: var(--ts-green-a25);
+  --ts-success-surface-text: var(--ts-green-600);
+  --ts-discovery-text: var(--ts-purple-700);
+  --ts-discovery-surface: var(--ts-purple-a25);
+  --ts-discovery-surface-text: var(--ts-purple-600);
+
+  --ts-tint-agent: #e7efff;
+  --ts-tint-logic: #fee7c2;
+  --ts-tint-end: #def5ee;
+  --ts-tint-data: #ece3ff;
+
+  --ts-font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --ts-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ts-header-height: 54px;
+  --ts-side-nav-width: 248px;
+  --ts-inspector-width: 360px;
+  --ts-content-width: 820px;
+
+  --ts-radius-xs: 4px;
+  --ts-radius-sm: 6px;
+  --ts-radius-md: 8px;
+  --ts-radius-lg: 10px;
+  --ts-radius-xl: 12px;
+  --ts-radius-2xl: 16px;
+  --ts-radius-3xl: 20px;
+  --ts-radius-full: 9999px;
+
+  --ts-shadow-hairline: 0 0 0 1px #00000014;
+  --ts-shadow-100: 0 1px 2px -1px #00000014;
+  --ts-shadow-200: 0 2px 4px -1px #00000014;
+  --ts-shadow-300: 0 4px 8px -2px #0000001a;
+  --ts-shadow-overlay: 0 10px 24px -4px #0000001f, 0 4px 8px -4px #00000014;
+
+  --ts-ease-enter: cubic-bezier(.19, 1, .22, 1);
+  --ts-duration-basic: .15s;
+  --ts-duration-enter: .24s;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ts-gray-0: #0d0d0d;
+  --ts-gray-25: #101010;
+  --ts-gray-50: #131313;
+  --ts-gray-75: #161616;
+  --ts-gray-100: #181818;
+  --ts-gray-150: #1c1c1c;
+  --ts-gray-200: #212121;
+  --ts-gray-250: #282828;
+  --ts-gray-300: #303030;
+  --ts-gray-350: #393939;
+  --ts-gray-400: #414141;
+  --ts-gray-500: #5d5d5d;
+  --ts-gray-600: #8f8f8f;
+  --ts-gray-700: #afafaf;
+  --ts-gray-800: #cdcdcd;
+  --ts-gray-850: #dcdcdc;
+  --ts-gray-900: #ededed;
+  --ts-gray-950: #f3f3f3;
+  --ts-gray-1000: #fff;
+
+  --ts-alpha-02: #ffffff05;
+  --ts-alpha-04: #ffffff0a;
+  --ts-alpha-05: #ffffff0d;
+  --ts-alpha-06: #ffffff0f;
+  --ts-alpha-08: #ffffff14;
+  --ts-alpha-10: #ffffff1a;
+  --ts-alpha-12: #ffffff1f;
+  --ts-alpha-15: #ffffff26;
+  --ts-alpha-16: #ffffff29;
+  --ts-alpha-20: #ffffff33;
+
+  --ts-canvas: var(--ts-gray-75);
+  --ts-surface: var(--ts-gray-200);
+  --ts-surface-secondary: var(--ts-gray-100);
+  --ts-surface-tertiary: var(--ts-gray-50);
+  --ts-surface-elevated: var(--ts-gray-300);
+  --ts-panel: #1c1c1c;
+  --ts-panel-border: var(--ts-alpha-12);
+  --ts-text: var(--ts-gray-850);
+  --ts-text-secondary: var(--ts-gray-700);
+  --ts-text-tertiary: var(--ts-gray-600);
+  --ts-text-emphasis: var(--ts-gray-1000);
+  --ts-text-inverse: var(--ts-gray-0);
+  --ts-border-subtle: var(--ts-alpha-06);
+  --ts-border: var(--ts-alpha-12);
+  --ts-border-strong: var(--ts-alpha-20);
+  --ts-ring: var(--ts-blue-400);
+
+  --ts-primary-solid: var(--ts-gray-950);
+  --ts-primary-solid-hover: var(--ts-gray-900);
+  --ts-primary-soft: var(--ts-gray-300);
+  --ts-primary-soft-hover: var(--ts-gray-350);
+  --ts-primary-outline-border: var(--ts-alpha-20);
+  --ts-primary-outline-hover: var(--ts-alpha-06);
+  --ts-ghost-hover: var(--ts-alpha-12);
+  --ts-input-bg: var(--ts-alpha-12);
+  --ts-segmented-track: var(--ts-gray-0);
+  --ts-segmented-thumb: var(--ts-gray-300);
+  --ts-backdrop: #00000080;
+
+  --ts-info-text: var(--ts-blue-200);
+  --ts-info-surface: var(--ts-blue-a50);
+  --ts-info-surface-text: var(--ts-blue-300);
+  --ts-warning-text: var(--ts-orange-400);
+  --ts-warning-surface: var(--ts-orange-a50);
+  --ts-warning-surface-text: var(--ts-orange-400);
+  --ts-caution-surface: var(--ts-yellow-a50);
+  --ts-caution-surface-text: var(--ts-yellow-400);
+  --ts-danger-text: var(--ts-red-400);
+  --ts-danger-surface: var(--ts-red-a50);
+  --ts-danger-surface-text: var(--ts-red-400);
+  --ts-success-text: var(--ts-green-400);
+  --ts-success-surface: var(--ts-green-a50);
+  --ts-success-surface-text: var(--ts-green-400);
+  --ts-discovery-text: var(--ts-purple-300);
+  --ts-discovery-surface: var(--ts-purple-a50);
+  --ts-discovery-surface-text: var(--ts-purple-200);
+
+  --ts-tint-agent: #00284d;
+  --ts-tint-logic: #4a2206;
+  --ts-tint-end: #003716;
+  --ts-tint-data: #2c184a;
+
+  --ts-shadow-hairline: 0 0 0 .5px #ffffff1f;
+  --ts-shadow-100: 0 1px 2px -1px #0003;
+  --ts-shadow-200: 0 2px 4px -1px #0003;
+  --ts-shadow-300: 0 4px 8px -2px #0000005c;
+  --ts-shadow-overlay: 0 10px 24px -4px #00000080, 0 4px 8px -4px #00000060;
+}
