@@ -10,8 +10,8 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/tokens.css?v=3" />
-  <link rel="stylesheet" href="./styles/app.css?v=3" />
+  <link rel="stylesheet" href="./styles/tokens.css?v=4" />
+  <link rel="stylesheet" href="./styles/app.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -32,11 +32,11 @@
 
       <div class="topbar-right">
         <button type="button" class="btn btn-soft btn-sm" id="onboarding-shortcut-btn">
-          Skip to Onboarded State →
+          Skip to Onboarded →
         </button>
 
         <button type="button" class="d1-toggle" id="d1-toggle" aria-pressed="false" aria-controls="inspector-drawer">
-          <span>Inspect Decision 1</span>
+          <span>Decision 1</span>
           <span class="mono-tag" id="d1-latency-tag">184ms · 0 tok</span>
         </button>
 
@@ -47,9 +47,20 @@
       </div>
     </header>
 
-    <!-- Single-Interface Petra Body + Optional Decision 1 Inspector -->
+    <!-- Mobile Pane Switcher (visible < 900px once split is active) -->
+    <div class="mobile-pane-bar" id="mobile-pane-bar" hidden>
+      <div class="segmented" style="width:100%;">
+        <button type="button" class="active" style="flex:1;justify-content:center;" data-mobile-pane="chat">💬 Chat with Petra</button>
+        <button type="button" style="flex:1;justify-content:center;" data-mobile-pane="canvas" id="mobile-canvas-tab-btn">⚡ Live Squad Canvas</button>
+      </div>
+    </div>
+
+    <!-- Centered Petra Chat -> Smooth 45/55 Split Workspace + Optional Decision 1 Inspector -->
     <div class="app-body">
-      <main class="petra-stage" id="petra-stage" aria-label="Petra conversation"></main>
+      <div class="workspace-split" id="workspace-split">
+        <section class="petra-pane" id="petra-stage" aria-label="Petra conversation"></section>
+        <section class="canvas-pane" id="canvas-stage" aria-label="Petra Live Squad Canvas"></section>
+      </div>
 
       <aside class="inspector-drawer" id="inspector-drawer" aria-label="Gemini Decision 1 Inspector">
         <div class="inspector-head">
@@ -64,33 +75,7 @@
     </div>
   </div>
 
-  <!-- Native Modal 1: Angkor Interactive Menu Preview (Launched from Petra's Card) -->
-  <dialog id="angkor-dialog" class="ts-dialog ts-dialog-wide" closedby="any" aria-labelledby="angkor-dialog-title">
-    <div class="dialog-inner">
-      <div class="dialog-head">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span class="squad-avatar sm">
-            <img src="./assets/angkor.webp" alt="Angkor" />
-            <span class="status-dot done"></span>
-          </span>
-          <div style="min-width:0;">
-            <h2 id="angkor-dialog-title" style="margin:0;font-size:15.5px;font-weight:600;color:var(--ts-text-emphasis);">
-              Angkor · Interactive Menu Preview
-            </h2>
-            <div style="font-size:12px;color:var(--ts-text-secondary);">
-              Showcase &amp; Discovery Only (No Ordering / No Cart in MVP)
-            </div>
-          </div>
-        </div>
-        <form method="dialog">
-          <button type="submit" value="close" class="btn btn-soft btn-sm" aria-label="Back to Petra">✕ Back to Petra</button>
-        </form>
-      </div>
-      <div class="dialog-body" id="angkor-dialog-body"></div>
-    </div>
-  </dialog>
-
-  <!-- Native Modal 2: Edit Petra Approval Draft -->
+  <!-- Native Modal: Edit Petra Approval Draft -->
   <dialog id="edit-dialog" class="ts-dialog" closedby="any" aria-labelledby="edit-dialog-title">
     <form method="dialog" class="dialog-inner">
       <div class="dialog-head">
@@ -118,8 +103,8 @@
   <!-- Live Toast Stack -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <script src="./js/data.js?v=3"></script>
-  <script src="./js/state.js?v=3"></script>
-  <script src="./js/app.js?v=3"></script>
+  <script src="./js/data.js?v=4"></script>
+  <script src="./js/state.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
 </body>
 </html>

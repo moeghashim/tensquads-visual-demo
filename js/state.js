@@ -37,6 +37,9 @@
       ...base,
       theme: "light",
       inspectorOpen: false,
+      splitOpen: skipOnboarding,
+      activeCanvasTab: skipOnboarding ? "machu" : "radar", // radar | machu | angkor | greenwich
+      mobilePane: "chat", // chat | canvas
       isBusy: false,
       petraThinking: null, // { label: string } | null
       // Onboarding stage: 1 = Q1 Restaurant, 2 = Q2 Menu+Maps, 3 = Q3 Guardrails, 4 = Onboarded
@@ -53,20 +56,28 @@
         greenwich: skipOnboarding ? "done" : "idle"
       },
       squadTasks: {
+        decisionChecks: skipOnboarding ? 14 : 0,
+        crossAgentLit: skipOnboarding,
         machu: {
           status: skipOnboarding ? "done" : "idle",
-          progress: skipOnboarding ? 100 : 0,
-          caption: skipOnboarding ? "Found 9 slow-lunch complaints ✓" : "Standby"
+          badge: skipOnboarding ? "Ready ✓" : "Standby",
+          chips: skipOnboarding
+            ? ["5 Soho rivals mapped", "Deliveroo avg £19.40", "9 slow-lunch complaints", "£12 Express Lunch play"]
+            : []
         },
         angkor: {
           status: skipOnboarding ? "done" : "idle",
-          progress: skipOnboarding ? 100 : 0,
-          caption: skipOnboarding ? "EN/AR/ES/FR interactive menu ready ✓" : "Standby"
+          badge: skipOnboarding ? "Ready ✓" : "Standby",
+          chips: skipOnboarding
+            ? ["7 dishes parsed", "Visual ingredients built", "Kosher/Halal/allergy tagged", "EN · AR · ES · FR voice ready"]
+            : []
         },
         greenwich: {
           status: skipOnboarding ? "done" : "idle",
-          progress: skipOnboarding ? 100 : 0,
-          caption: skipOnboarding ? "Flagged 2★ escalation + 4 dish raves ✓" : "Standby"
+          badge: skipOnboarding ? "Ready ✓" : "Standby",
+          chips: skipOnboarding
+            ? ["4.6★ Profile synced", "5★ auto-replies drafted", "2★ lunch-wait flagged", "4 dish raves → Angkor"]
+            : []
         }
       },
       allergensVerified: false,
@@ -126,36 +137,36 @@
         id: "ob-skip-intro",
         sender: "petra",
         time: "09:10",
-        text: `Welcome back! Your squad is live for **${s.restaurantDisplay} (${s.neighborhoodDisplay})** with your rules active: *${s.guardrailsText}*. Here is your Day-1 squad delivery — everything stays right here in our chat:`
+        text: `Welcome back! Your squad is live for **${s.restaurantDisplay} (${s.neighborhoodDisplay})** with your rules active: *${s.guardrailsText}*. Tap any deliverable below to focus it in your Live Squad Canvas:`
       },
       {
         id: "card-machu-msg",
         sender: "petra",
         time: "09:11",
-        text: "First, **Machu** benchmarked your 5 nearest Soho rivals across Google Maps and Deliveroo/Uber Eats and found a clear weekday lunch opening:",
-        openui: { type: "machu-dossier" }
+        text: "**Machu** benchmarked 5 Soho rivals across Google Maps & Deliveroo/Uber Eats and drafted a £12 Express Lunch counter-offer:",
+        handoff: { tab: "machu", bot: "machu", label: "📊 Machu's Dossier & £12 Lunch Play ready · Focus →" }
       },
       {
         id: "card-angkor-msg",
         sender: "petra",
         time: "09:12",
-        text: "Second, **Angkor** transformed your PDF menu into a multi-language interactive showcase *(discovery only — no ordering in MVP)*. Please verify the extracted Allergy/Kosher tags or test the menu live:",
-        openui: { type: "angkor-preview" }
+        text: "**Angkor** built your multi-language interactive menu showcase *(no ordering in MVP)* — ready for your Allergy/Kosher sign-off:",
+        handoff: { tab: "angkor", bot: "angkor", label: "🍽️ Angkor's Interactive Menu ready · Focus →" }
       },
       {
         id: "card-greenwich-msg",
         sender: "petra",
         time: "09:13",
-        text: "Third, **Greenwich** synced your Google Business Profile, auto-replied to your 5★ weekend reviews in your brand voice, and escalated one 2★ review for your sign-off:",
-        openui: { type: "greenwich-snapshot" }
+        text: "**Greenwich** auto-replied to your 5★ reviews, synced dish raves to Angkor, and escalated one 2★ review for your approval:",
+        handoff: { tab: "greenwich", bot: "greenwich", label: "⭐ Greenwich's Reviews & 2★ Escalation · Focus →" }
       }
     ];
   }
 
   let state = buildFreshState(false);
 
-  function emit() {
-    listeners.forEach((fn) => fn(state));
+  function emit(hint = "full") {
+    listeners.forEach((fn) => fn(state, hint));
   }
 
   function addToast(message) {
@@ -185,29 +196,88 @@
 
   function finalizeAllBackgroundTasks() {
     state.bgStatus = { machu: "done", angkor: "done", greenwich: "done" };
-    state.squadTasks.machu = { status: "done", progress: 100, caption: "Found 9 slow-lunch complaints ✓" };
-    state.squadTasks.angkor = { status: "done", progress: 100, caption: "EN/AR/ES/FR interactive menu ready ✓" };
-    state.squadTasks.greenwich = { status: "done", progress: 100, caption: "Flagged 2★ escalation + 4 dish raves ✓" };
+    state.squadTasks = {
+      decisionChecks: 14,
+      crossAgentLit: true,
+      machu: {
+        status: "done",
+        badge: "Ready ✓",
+        chips: ["5 Soho rivals mapped", "Deliveroo avg £19.40", "9 slow-lunch complaints", "£12 Express Lunch play"]
+      },
+      angkor: {
+        status: "done",
+        badge: "Ready ✓",
+        chips: ["7 dishes parsed", "Visual ingredients built", "Kosher/Halal/allergy tagged", "EN · AR · ES · FR voice ready"]
+      },
+      greenwich: {
+        status: "done",
+        badge: "Ready ✓",
+        chips: ["4.6★ Profile synced", "5★ auto-replies drafted", "2★ lunch-wait flagged", "4 dish raves → Angkor"]
+      }
+    };
   }
 
   function runSquadDispatchChoreography() {
-    // Initial running states
     state.bgStatus = { machu: "running", angkor: "running", greenwich: "running" };
-    state.squadTasks.machu = { status: "running", progress: 22, caption: "Scanning 5 Soho rivals..." };
-    state.squadTasks.angkor = { status: "running", progress: 20, caption: "Extracting 7 dishes & ingredients from PDF..." };
-    state.squadTasks.greenwich = { status: "running", progress: 18, caption: "Syncing Google Business Profile..." };
-    emit();
+    state.squadTasks = {
+      decisionChecks: 3,
+      crossAgentLit: false,
+      machu: { status: "running", badge: "Scanning…", chips: ["5 Soho rivals mapped"] },
+      angkor: { status: "running", badge: "Building…", chips: ["7 dishes parsed"] },
+      greenwich: { status: "running", badge: "Syncing…", chips: ["4.6★ Profile synced"] }
+    };
+    emit("full");
 
-    // Machu milestones
+    // Wave 2 (~700ms)
     schedule(() => {
       if (state.squadTasks.machu.status === "done") return;
-      state.squadTasks.machu = { status: "running", progress: 66, caption: "Mining 124 Google reviews & Deliveroo lunch prices..." };
-      emit();
-    }, 1050);
+      state.squadTasks.decisionChecks = 6;
+      state.squadTasks.machu.chips.push("Deliveroo avg £19.40");
+      emit("mission-tick");
+    }, 650);
 
     schedule(() => {
+      if (state.squadTasks.angkor.status === "done") return;
+      state.squadTasks.decisionChecks = 8;
+      state.squadTasks.angkor.chips.push("Visual ingredients built");
+      emit("mission-tick");
+    }, 950);
+
+    schedule(() => {
+      if (state.squadTasks.greenwich.status === "done") return;
+      state.squadTasks.decisionChecks = 10;
+      state.squadTasks.greenwich.chips.push("5★ auto-replies drafted");
+      emit("mission-tick");
+    }, 1250);
+
+    // Wave 3 (~1600-2100ms)
+    schedule(() => {
       if (state.squadTasks.machu.status === "done") return;
-      state.squadTasks.machu = { status: "done", progress: 100, caption: "Found 9 slow-lunch complaints ✓" };
+      state.squadTasks.decisionChecks = 11;
+      state.squadTasks.machu.chips.push("9 slow-lunch complaints");
+      emit("mission-tick");
+    }, 1600);
+
+    schedule(() => {
+      if (state.squadTasks.angkor.status === "done") return;
+      state.squadTasks.decisionChecks = 12;
+      state.squadTasks.angkor.chips.push("Kosher/Halal/allergy tagged");
+      emit("mission-tick");
+    }, 1900);
+
+    schedule(() => {
+      if (state.squadTasks.greenwich.status === "done") return;
+      state.squadTasks.decisionChecks = 13;
+      state.squadTasks.greenwich.chips.push("2★ lunch-wait flagged");
+      emit("mission-tick");
+    }, 2200);
+
+    // Completion wave (~2500-3400ms)
+    schedule(() => {
+      if (state.squadTasks.machu.status === "done") return;
+      state.squadTasks.machu.chips.push("£12 Express Lunch play");
+      state.squadTasks.machu.status = "done";
+      state.squadTasks.machu.badge = "Ready ✓";
       state.bgStatus.machu = "done";
       logDecision({
         bot: "Machu",
@@ -219,19 +289,14 @@
         ],
         latencyMs: 218
       });
-      emit();
-    }, 2350);
-
-    // Angkor milestones
-    schedule(() => {
-      if (state.squadTasks.angkor.status === "done") return;
-      state.squadTasks.angkor = { status: "running", progress: 70, caption: "Rendering hero visuals & Kosher/Halal/allergy tags..." };
-      emit();
-    }, 1400);
+      emit("mission-tick");
+    }, 2550);
 
     schedule(() => {
       if (state.squadTasks.angkor.status === "done") return;
-      state.squadTasks.angkor = { status: "done", progress: 100, caption: "EN/AR/ES/FR interactive menu ready ✓" };
+      state.squadTasks.angkor.chips.push("EN · AR · ES · FR voice ready");
+      state.squadTasks.angkor.status = "done";
+      state.squadTasks.angkor.badge = "Ready ✓";
       state.bgStatus.angkor = "done";
       logDecision({
         bot: "Angkor",
@@ -243,32 +308,29 @@
         ],
         latencyMs: 194
       });
-      emit();
-    }, 2850);
-
-    // Greenwich milestones
-    schedule(() => {
-      if (state.squadTasks.greenwich.status === "done") return;
-      state.squadTasks.greenwich = { status: "running", progress: 74, caption: "Drafting brand-voice 5★ replies & mining dish raves..." };
-      emit();
-    }, 1750);
+      emit("mission-tick");
+    }, 2950);
 
     schedule(() => {
       if (state.squadTasks.greenwich.status === "done") return;
-      state.squadTasks.greenwich = { status: "done", progress: 100, caption: "Flagged 2★ escalation + 4 dish raves ✓" };
+      state.squadTasks.decisionChecks = 14;
+      state.squadTasks.crossAgentLit = true;
+      state.squadTasks.greenwich.chips.push("4 dish raves → Angkor");
+      state.squadTasks.greenwich.status = "done";
+      state.squadTasks.greenwich.badge = "Ready ✓";
       state.bgStatus.greenwich = "done";
       logDecision({
         bot: "Greenwich",
-        task: "Review Triage · Marcus T. (2★)",
-        chosen: "ESCALATE_TO_PETRA",
+        task: "Review Triage · Marcus T. (2★) + Dish Raves",
+        chosen: "ESCALATE_AND_SYNC_RAVES",
         scores: [
-          { label: "ESCALATE_TO_PETRA", prob: 0.95 },
-          { label: "AUTO_REPLY_SAFE", prob: 0.05 }
+          { label: "ESCALATE_AND_SYNC_RAVES", prob: 0.96 },
+          { label: "AUTO_REPLY_SAFE", prob: 0.04 }
         ],
         latencyMs: 186
       });
-      emit();
-    }, 3350);
+      emit("mission-tick");
+    }, 3400);
   }
 
   function deliverSquadCardsStaggered() {
@@ -289,45 +351,46 @@
         ],
         latencyMs: 188
       });
+      state.activeCanvasTab = "machu";
       state.chatMessages.push({
         id: "deliv-1-" + Date.now(),
         sender: "petra",
         time: nowTime(),
-        text: `Rules locked in. Your background squad just finished — first up, **Machu's** Day-1 Soho positioning dossier for **${state.restaurantDisplay}**:`,
-        openui: { type: "machu-dossier" }
+        text: `Rules locked in. **Machu's** Day-1 Soho positioning dossier and £12 Express Lunch counter-offer are open on your Live Squad Canvas:`,
+        handoff: { tab: "machu", bot: "machu", label: "📊 Machu's Dossier & Counter-Offer · Focus →" }
       });
-      state.petraThinking = { label: "Petra · Receiving Angkor's interactive menu preview..." };
-      emit();
+      state.petraThinking = { label: "Petra · Receiving Angkor's interactive menu..." };
+      emit("full");
     }, 700);
 
-    // Card 2: Angkor (~1550ms)
+    // Card 2: Angkor (~1500ms)
     schedule(() => {
       state.chatMessages.push({
         id: "deliv-2-" + Date.now(),
         sender: "petra",
         time: nowTime(),
-        text: "Next, **Angkor** built your interactive menu preview *(no ordering/cart in MVP)* from your PDF. Verify your Allergy/Kosher tags or test it live right here:",
-        openui: { type: "angkor-preview" }
+        text: "**Angkor** finished your interactive menu showcase *(EN/AR/ES/FR · no ordering in MVP)* — ready for your Allergy/Kosher sign-off:",
+        handoff: { tab: "angkor", bot: "angkor", label: "🍽️ Angkor's Interactive Menu · Focus →" }
       });
       state.petraThinking = { label: "Petra · Receiving Greenwich's Google Maps snapshot..." };
-      emit();
-    }, 1550);
+      emit("full");
+    }, 1500);
 
-    // Card 3: Greenwich (~2400ms)
+    // Card 3: Greenwich (~2300ms)
     schedule(() => {
       state.onboardingStep = 4;
       state.chatMessages.push({
         id: "deliv-3-" + Date.now(),
         sender: "petra",
         time: nowTime(),
-        text: "Finally, **Greenwich** synced your Google Maps reviews, auto-replied to your 5★ diners, and flagged one 2★ review per your guardrail:",
-        openui: { type: "greenwich-snapshot" }
+        text: "**Greenwich** synced your Google Maps profile, auto-replied to 5★ diners, and flagged one 2★ review per your guardrail:",
+        handoff: { tab: "greenwich", bot: "greenwich", label: "⭐ Greenwich's Reviews & 2★ Escalation · Focus →" }
       });
       state.petraThinking = null;
       state.isBusy = false;
-      addToast("Squad onboarding complete — 3 live OpenUI cards delivered");
-      emit();
-    }, 2400);
+      addToast("Squad onboarding complete — explore your Live Squad Canvas");
+      emit("full");
+    }, 2300);
   }
 
   const actions = {
@@ -394,10 +457,24 @@
       emit();
     },
 
+    focusCanvasTab(tab, switchMobile = false) {
+      state.splitOpen = true;
+      state.activeCanvasTab = tab;
+      if (switchMobile) state.mobilePane = "canvas";
+      emit("canvas-only");
+    },
+
+    setMobilePane(pane) {
+      state.mobilePane = pane;
+      emit("canvas-only");
+    },
+
     openAngkorModal(spotlightDishId = null) {
-      state.angkorModalOpen = true;
+      state.splitOpen = true;
+      state.activeCanvasTab = "angkor";
+      state.mobilePane = "canvas";
       state.angkorSpotlightDishId = spotlightDishId;
-      emit();
+      emit("canvas-only");
     },
 
     closeAngkorModal() {
@@ -635,14 +712,16 @@
         return;
       }
 
-      // --- ONBOARDING STEP 2 -> 3 (Dispatch 3 Specialists with live animated progress card) ---
+      // --- ONBOARDING STEP 2 -> 3 (Trigger Split-Screen + Live Squad Mission Radar on Right Pane) ---
       if (state.onboardingStep === 2) {
         state.isBusy = true;
-        state.petraThinking = { label: "Petra · Checking Decision 1 (192ms) · Dispatching 3 specialists..." };
-        emit();
+        state.petraThinking = { label: "Petra · Checking Decision 1 (192ms) · Waking 3 specialists..." };
+        emit("full");
 
         schedule(() => {
           state.onboardingStep = 3;
+          state.splitOpen = true;
+          state.activeCanvasTab = "radar";
           state.petraThinking = null;
           state.isBusy = false;
 
@@ -661,8 +740,8 @@
             id: "ob-bg-" + Date.now(),
             sender: "petra",
             time: nowTime(),
-            text: "Got both! Your squad is working in parallel in the background right now. While they wrap up, **one quick question to set your guardrails:** how should we handle reviews, promos, and allergy/Kosher tags?",
-            openui: { type: "bg-progress" }
+            text: "Got both! Your **Live Squad Mission Radar** just opened on the right — Machu, Angkor, and Greenwich are working in parallel.\n\nWhile they wrap up, **one quick question to set your guardrails:** how should we handle reviews, promos, and allergy/Kosher tags?",
+            handoff: { tab: "radar", bot: "petra", label: "⚡ Live Squad Mission Radar · Active on Right →" }
           });
 
           runSquadDispatchChoreography();
@@ -706,6 +785,7 @@
             latencyMs: 181
           });
 
+          state.activeCanvasTab = "angkor";
           state.chatMessages.push({
             id: "p-" + Date.now(),
             sender: "petra",
@@ -713,10 +793,10 @@
             text: willBeSoldOut
               ? "Updated ✓ **Angkor** marked **Charcoal Lamb Platter (£19.50)** as **Sold Out** on your live menu and is highlighting **Saffron Chicken Shish** instead."
               : "Back in stock ✓ **Angkor** re-enabled **Charcoal Lamb Platter (£19.50)** on your live menu.",
-            openui: { type: "angkor-preview" }
+            handoff: { tab: "angkor", bot: "angkor", label: "🍽️ View Updated Angkor Menu · Focus →" }
           });
           addToast(willBeSoldOut ? "Charcoal Lamb Platter marked Sold Out" : "Charcoal Lamb Platter back in stock");
-          emit();
+          emit("full");
         }, 1400);
         return;
       }
@@ -724,12 +804,13 @@
       if (lower.includes("pulse") || lower.includes("competitor") || lower.includes("rival") || lower.includes("gap")) {
         state.petraThinking = { label: "Petra routing → Machu refreshing Soho rival pulse..." };
         state.bgStatus.machu = "running";
-        emit();
+        emit("full");
 
         schedule(() => {
           state.bgStatus.machu = "done";
           state.petraThinking = null;
           state.isBusy = false;
+          state.activeCanvasTab = "machu";
 
           logDecision({
             bot: "Petra",
@@ -745,10 +826,10 @@
             id: "p-" + Date.now(),
             sender: "petra",
             time: nowTime(),
-            text: "Here is **Machu's** latest Soho competitor pulse (Google Maps + UK Deliveroo/Uber Eats):",
-            openui: { type: "machu-dossier" }
+            text: "Refreshed **Machu's** Soho competitor pulse on your Live Squad Canvas:",
+            handoff: { tab: "machu", bot: "machu", label: "📊 Machu's Competitor Pulse · Focus →" }
           });
-          emit();
+          emit("full");
         }, 1200);
         return;
       }
