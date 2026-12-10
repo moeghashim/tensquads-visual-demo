@@ -1,36 +1,19 @@
-# tensquads — Upgraded MVP Visual Demo
+# tensquads — Petra-Only MVP Visual Demo
 
-An interactive, zero-build, frontend-only visual demo of the locked **tensquads** 4-bot MVP system (**Petra**, **Machu**, **Angkor**, and **Greenwich** — explicitly **no Kyoto** and **no menu ordering/cart**), styled directly with the official `tensquads-ui` design tokens, typography (`IBM Plex Sans`, `IBM Plex Sans Arabic`, `JetBrains Mono`), light/dark themes, and squadmate portraits.
+An interactive, zero-build, frontend-only visual demo of **tensquads'** core UX principle: **Petra is the only interface the restaurant owner sees.** **Machu**, **Angkor** (showcase only — no ordering in MVP), and **Greenwich** run quietly in the background and deliver attributed OpenUI cards right inside Petra's single conversation stream.
 
-## Sample Restaurant
-**Saffron & Cedar** — Modern Levantine & Charcoal Grill (42 Berwick St, Soho, London W1F 8RT).
+## Interactive 60-Second Flow
+1. **Onboarding Conversation with Petra** (1-click chips or free-text, plus **"Skip to Onboarded State"** in the topbar):
+   - **Q1:** Restaurant & neighborhood (`Saffron & Cedar — Soho, London`)
+   - **Q2:** Existing PDF menu + Google Maps link → triggers live background squad progress pills (`Machu`, `Angkor`, `Greenwich`)
+   - **Q3:** Guardrails & approval rules (`Auto-reply 4–5★, ask me on 1–3★ & promos, require sign-off on allergy/Kosher tags`)
+2. **Attributed OpenUI Cards inside Petra's Chat**:
+   - **Prepared by Machu:** Day-1 Positioning Dossier (5 Soho rivals + Deliveroo/Uber Eats averages, review complaints) + proactive counter-offer (`Launch 15-Min £12 Express Lunch`) with `[Approve]` `[Edit]` `[Skip]`.
+   - **Built by Angkor (No Ordering in MVP):** Embedded menu preview with **Owner Allergy/Kosher Verification** toggle + **`Test Interactive Menu`** modal (`<dialog>`) supporting `EN/AR/ES/FR`, spoken voice query simulation, `"3 adults + 1 kid, 1 Kosher"` group filtering, Visual Ingredient Spotlight, and Greenwich `"Read Raves"`.
+   - **From Greenwich:** Google Maps & Reviews snapshot showing auto-replied 5★ reviews, dish raves synced to Angkor, and a 2★ escalation with 1-tap `[Approve Reply]`.
+3. **Ongoing Petra Chat + Gemini Decision 1 Inspector**:
+   - Try *"Mark Charcoal Lamb Platter sold out"* or toggle **"Inspect Decision 1"** in the topbar to watch live System-1 calls (~170–235ms, `0 output tokens`).
 
-## What's Interactive
-1. **Petra (Owner Chat + OpenUI Cards — Primary View)**
-   - Embedded OpenUI Competitor Gap snapshot from Machu.
-   - **1-Tap Approval Cards** (`Approve & Publish` / `Edit Draft` / `Skip`):
-     - Approving **15-Min Express Charcoal Lunch (£14.50)** live-publishes a promo banner on **Angkor** and a Google Maps Offer Post on **Greenwich**.
-     - Approving **Marcus T.'s 2★ De-escalation** immediately updates the review in **Greenwich** from *Escalated* to *Replied (Owner Approved)*.
-   - **Quick Prompts & Free-Text Composer**: Try *"Mark the lamb platter sold out"* to immediately toggle the Charcoal Lamb Platter's Sold Out badge on Angkor, or type a custom promo to generate a new 1-tap Approval Card.
-2. **Machu (Market Positioning & Competitor Intel)**
-   - Day-1 Positioning Dossier: Top 5 Soho rivals with Google Maps ratings + best-effort UK Deliveroo / Uber Eats pricing, Price & Menu Gap Matrix, Competitor Pain-Point Map with real-style review counts & quotes, Competitor Strength Map, and Weekly Market Pulse.
-3. **Angkor (Futuristic Interactive Menu — Showcase Only, No Ordering)**
-   - Click any dish for a **Visual Ingredient & Allergen Breakdown** modal (`<dialog>`).
-   - **Multi-Language Switcher** (`English`, `العربية` with RTL, `Español`, `Français`) + **Simulated Spoken Query** bar.
-   - **Smart Dietary, Religious & Group Filtering** (`Halal`, `Kosher-Friendly`, `Nut-Free`, `Vegan`, and preset **3 adults + 1 kid, 1 Kosher**).
-   - **"Read Rave"** dish social proof synced from Greenwich + live promo banner synced from Petra.
-4. **Greenwich (Google Maps & Reviews)**
-   - Auto-replied 4–5★ reviews in brand voice, 2★ review escalated to Petra, Google Business Profile card (hours, Angkor link, live Google Posts), and dish raves synced to Angkor.
-5. **Gemini Decision 1 Inspector**
-   - Toggle **"Inspect Decision 1"** in the topbar to watch live System-1 decision calls (~170–235ms, `0 output tokens`, calibrated probability bars) update as you click Approve, filter Angkor, or message Petra.
-
-## How to Preview
-No build step or `npm install` is required!
-
-- **Option 1 (Direct File Open):** Open `index.html` directly in Chrome, Safari, or Arc.
-- **Option 2 (Local Static Server — recommended for clean origin):**
-  ```bash
-  cd /Users/moe/.gemini/antigravity/scratch/tensquads-visual-demo
-  npx serve -l 4173 .
-  ```
-  Then open `http://localhost:4173`.
+## Preview
+- **Live GitHub Pages:** https://moeghashim.github.io/tensquads-visual-demo/
+- **Local:** Open `index.html` directly or run `npx serve -l 4173 .`.

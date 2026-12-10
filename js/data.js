@@ -68,16 +68,16 @@ window.TS_INITIAL_DATA = {
     "app-lunch-promo": {
       id: "app-lunch-promo",
       sourceBot: "machu",
-      title: "Launch '15-Min Express Charcoal Lunch (£14.50)'",
+      title: "Launch '15-Min £12 Express Lunch'",
       taskId: "task-204",
       category: "Proactive Counter-Offer",
       status: "pending", // pending | approved | skipped
       summary:
-        "27 recent reviews across 3 Soho rivals complain about 40+ min weekday lunch waits. Launch a £14.50 express grill wrap + mezze bowl guaranteed in 15 mins (Mon–Fri 11:30–15:00).",
-      bannerHeadline: "15-Min Express Charcoal Lunch — £14.50",
+        "27 recent reviews across 3 Soho rivals complain about 40+ min weekday lunch waits. Launch a £12 express charcoal wrap + smoky hummus bowl guaranteed in 15 mins (Mon–Fri 11:30–15:00).",
+      bannerHeadline: "15-Min £12 Express Lunch",
       bannerSubtext: "Charcoal chicken or halloumi wrap + smoky hummus + mint lemonade. Mon–Fri 11:30–15:00.",
       googlePostCopy:
-        "Skip the 40-minute Soho lunch queue. Our new 15-Min Express Charcoal Lunch (£14.50) pairs a hot wood-fired wrap, smoky hummus & fresh mint lemonade — Mon–Fri 11:30–15:00.",
+        "Skip the 40-minute Soho lunch queue. Our new 15-Min £12 Express Lunch pairs a hot wood-fired wrap, smoky hummus & fresh mint lemonade — Mon–Fri 11:30–15:00.",
       targets: ["Angkor Menu Hero Banner", "Greenwich Google Maps Offer Post"],
       decisionConfidence: 0.96
     },
@@ -199,7 +199,7 @@ window.TS_INITIAL_DATA = {
     priceMatrix: [
       {
         item: "Weekday Express Lunch Combo",
-        you: "Missing → £14.50 proposed",
+        you: "Missing → £12.00 proposed",
         cedarHouse: "£18.50 (40m wait)",
         alQasr: "None (£22+ a la carte)",
         mezzeEmber: "£17.90 (wrap only)",

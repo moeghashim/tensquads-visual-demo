@@ -1,4 +1,4 @@
-// Reactive Client-Side State Store for tensquads Visual Demo
+// Reactive Client-Side State Store — Petra-Only Single-Interface Demo
 
 (function () {
   const listeners = new Set();
@@ -8,36 +8,116 @@
   }
 
   function nowTime() {
-    const d = new Date();
-    return d.toTimeString().slice(0, 5);
+    return new Date().toTimeString().slice(0, 5);
   }
 
   function nowClock() {
-    const d = new Date();
-    return d.toTimeString().slice(0, 8);
+    return new Date().toTimeString().slice(0, 8);
   }
 
-  const state = {
-    ...deepClone(window.TS_INITIAL_DATA),
-    theme: "light",
-    activeView: "petra", // petra | machu | angkor | greenwich
-    inspectorOpen: false,
-    mobileNavOpen: false,
-    activeLoopNodes: ["machu", "petra"], // highlights active compounding loop steps
-    // Angkor filters
-    angkorLang: "en",
-    angkorVoiceActive: false,
-    angkorFilters: {
-      halal: false,
-      kosher: false,
-      nutFree: false,
-      vegan: false,
-      groupPreset: false // "3 adults + 1 kid, 1 Kosher"
-    },
-    editingApprovalId: null,
-    selectedDishId: null,
-    toasts: []
-  };
+  function buildFreshState(skipOnboarding = false) {
+    const base = deepClone(window.TS_INITIAL_DATA);
+    const s = {
+      ...base,
+      theme: "light",
+      inspectorOpen: false,
+      // Onboarding stage: 1 = Q1 Restaurant, 2 = Q2 Menu+Maps, 3 = Q3 Guardrails, 4 = Onboarded
+      onboardingStep: skipOnboarding ? 4 : 1,
+      restaurantDisplay: skipOnboarding ? "Saffron & Cedar" : "New Restaurant",
+      neighborhoodDisplay: skipOnboarding ? "Soho, London" : "Onboarding with Petra",
+      guardrailsText: skipOnboarding
+        ? "Auto-reply 4–5★, ask me on 1–3★ & promos, require my sign-off on allergy/Kosher tags"
+        : "",
+      // Background squad passive statuses
+      bgStatus: {
+        machu: skipOnboarding ? "done" : "idle",
+        angkor: skipOnboarding ? "done" : "idle",
+        greenwich: skipOnboarding ? "done" : "idle"
+      },
+      // Owner Allergy & Kosher verification on Angkor card
+      allergensVerified: false,
+      // Expandable full rival matrix inside Machu's chat card
+      machuExpanded: false,
+      // Angkor modal & interactive controls
+      angkorModalOpen: false,
+      angkorLang: "en",
+      angkorVoiceActive: false,
+      angkorSpotlightDishId: null,
+      angkorFilters: {
+        halal: false,
+        kosher: false,
+        nutFree: false,
+        vegan: false,
+        groupPreset: false
+      },
+      editingApprovalId: null,
+      toasts: []
+    };
+
+    if (skipOnboarding) {
+      s.chatMessages = buildOnboardedTranscript(s);
+    } else {
+      s.chatMessages = [
+        {
+          id: "ob-q1",
+          sender: "petra",
+          time: nowTime(),
+          text: "Hi! I'm **Petra**, your single point of contact for your AI restaurant squad (**Machu**, **Angkor**, and **Greenwich** run quietly in the background and deliver everything right here).\n\nLet's get your squad set up in 60 seconds. **What's your restaurant name and neighborhood?**"
+        }
+      ];
+      s.decisionLogs = [
+        {
+          id: "d1-init",
+          time: nowClock(),
+          bot: "Petra",
+          task: "Session Init · Onboarding State Check",
+          latencyMs: 174,
+          outputTokens: 0,
+          chosen: "START_ONBOARDING_Q1",
+          scores: [
+            { label: "START_ONBOARDING_Q1", prob: 0.99 },
+            { label: "RESUME_WORKSPACE", prob: 0.01 }
+          ]
+        }
+      ];
+    }
+
+    return s;
+  }
+
+  function buildOnboardedTranscript(s) {
+    return [
+      {
+        id: "ob-skip-intro",
+        sender: "petra",
+        time: "09:10",
+        text: `Welcome back! Your squad is live for **${s.restaurantDisplay} (${s.neighborhoodDisplay})** with your rules active: *${s.guardrailsText}*. Here is your Day-1 squad delivery — everything stays right here in our chat:`
+      },
+      {
+        id: "card-machu-msg",
+        sender: "petra",
+        time: "09:11",
+        text: "First, **Machu** benchmarked your 5 nearest Soho rivals across Google Maps and Deliveroo/Uber Eats and found a clear weekday lunch opening:",
+        openui: { type: "machu-dossier" }
+      },
+      {
+        id: "card-angkor-msg",
+        sender: "petra",
+        time: "09:12",
+        text: "Second, **Angkor** transformed your PDF menu into a multi-language interactive showcase *(discovery only — no ordering in MVP)*. Please verify the extracted Allergy/Kosher tags or test the menu live:",
+        openui: { type: "angkor-preview" }
+      },
+      {
+        id: "card-greenwich-msg",
+        sender: "petra",
+        time: "09:13",
+        text: "Third, **Greenwich** synced your Google Business Profile, auto-replied to your 5★ weekend reviews in your brand voice, and escalated one 2★ review for your sign-off:",
+        openui: { type: "greenwich-snapshot" }
+      }
+    ];
+  }
+
+  let state = buildFreshState(false);
 
   function emit() {
     listeners.forEach((fn) => fn(state));
@@ -50,13 +130,13 @@
     setTimeout(() => {
       state.toasts = state.toasts.filter((t) => t.id !== id);
       emit();
-    }, 3400);
+    }, 3200);
   }
 
   function logDecision({ bot, task, chosen, scores, latencyMs }) {
-    const ms = latencyMs || Math.floor(178 + Math.random() * 58);
+    const ms = latencyMs || Math.floor(176 + Math.random() * 58);
     state.decisionLogs.unshift({
-      id: "d1-" + Date.now(),
+      id: "d1-" + Date.now() + Math.random().toString(36).slice(2, 5),
       time: nowClock(),
       bot,
       task,
@@ -65,15 +145,48 @@
       chosen,
       scores
     });
-    if (state.decisionLogs.length > 24) {
-      state.decisionLogs.pop();
-    }
+    if (state.decisionLogs.length > 25) state.decisionLogs.pop();
   }
 
-  function updatePendingBadges() {
-    const pending = Object.values(state.approvals).filter((a) => a.status === "pending").length;
-    state.bots.petra.status = pending > 0 ? "waiting" : "done";
-    state.bots.petra.statusLabel = pending > 0 ? `${pending} approval${pending > 1 ? "s" : ""} waiting` : "All caught up";
+  function deliverSquadCards() {
+    state.onboardingStep = 4;
+    state.bgStatus = { machu: "done", angkor: "done", greenwich: "done" };
+    logDecision({
+      bot: "Petra",
+      task: "Guardrail Policy Compiled · 3 Specialists Ready",
+      chosen: "DELIVER_DAY1_SQUAD_BUNDLE",
+      scores: [
+        { label: "DELIVER_DAY1_SQUAD_BUNDLE", prob: 0.99 },
+        { label: "WAIT_FOR_RETRY", prob: 0.01 }
+      ],
+      latencyMs: 188
+    });
+
+    state.chatMessages.push(
+      {
+        id: "deliv-1-" + Date.now(),
+        sender: "petra",
+        time: nowTime(),
+        text: `Rules locked in. Your background squad just finished — here's your Day-1 bundle for **${state.restaurantDisplay}**, all controlled right here:`,
+        openui: { type: "machu-dossier" }
+      },
+      {
+        id: "deliv-2-" + Date.now(),
+        sender: "petra",
+        time: nowTime(),
+        text: "Next up, **Angkor** built your interactive menu preview *(no ordering/cart in MVP)* from your uploaded PDF. Verify your Allergy/Kosher tags or test it live right here:",
+        openui: { type: "angkor-preview" }
+      },
+      {
+        id: "deliv-3-" + Date.now(),
+        sender: "petra",
+        time: nowTime(),
+        text: "Finally, **Greenwich** synced your Google Maps reviews, auto-replied to your 5★ diners, and flagged one 2★ review per your guardrail:",
+        openui: { type: "greenwich-snapshot" }
+      }
+    );
+    addToast("Squad onboarding complete — 3 live OpenUI cards delivered");
+    emit();
   }
 
   const actions = {
@@ -92,23 +205,69 @@
       emit();
     },
 
-    setView(view) {
-      state.activeView = view;
-      state.mobileNavOpen = false;
-      emit();
-    },
-
-    toggleMobileNav() {
-      state.mobileNavOpen = !state.mobileNavOpen;
-      emit();
-    },
-
     toggleInspector() {
       state.inspectorOpen = !state.inspectorOpen;
       emit();
     },
 
-    // Approve a Petra 1-tap Approval Card
+    skipToOnboarded() {
+      const prevTheme = state.theme;
+      const prevInspector = state.inspectorOpen;
+      state = buildFreshState(true);
+      state.theme = prevTheme;
+      state.inspectorOpen = prevInspector;
+      addToast("Jumped to Onboarded State");
+      emit();
+    },
+
+    restartOnboarding() {
+      const prevTheme = state.theme;
+      const prevInspector = state.inspectorOpen;
+      state = buildFreshState(false);
+      state.theme = prevTheme;
+      state.inspectorOpen = prevInspector;
+      addToast("Restarted 60-second Petra onboarding");
+      emit();
+    },
+
+    toggleMachuExpanded() {
+      state.machuExpanded = !state.machuExpanded;
+      emit();
+    },
+
+    verifyAllergens() {
+      state.allergensVerified = !state.allergensVerified;
+      logDecision({
+        bot: "Angkor",
+        task: "Owner Sign-Off · Allergy & Kosher Tags",
+        chosen: state.allergensVerified ? "PUBLISH_VERIFIED_TAGS" : "HOLD_UNVERIFIED",
+        scores: [
+          { label: state.allergensVerified ? "PUBLISH_VERIFIED_TAGS" : "HOLD_UNVERIFIED", prob: 0.99 },
+          { label: "RECHECK_PDF", prob: 0.01 }
+        ],
+        latencyMs: 179
+      });
+      addToast(state.allergensVerified ? "Allergy & Kosher tags verified by owner" : "Allergy verification reset");
+      emit();
+    },
+
+    openAngkorModal(spotlightDishId = null) {
+      state.angkorModalOpen = true;
+      state.angkorSpotlightDishId = spotlightDishId;
+      emit();
+    },
+
+    closeAngkorModal() {
+      state.angkorModalOpen = false;
+      state.angkorSpotlightDishId = null;
+      emit();
+    },
+
+    selectSpotlightDish(dishId) {
+      state.angkorSpotlightDishId = state.angkorSpotlightDishId === dishId ? null : dishId;
+      emit();
+    },
+
     approveCard(approvalId) {
       const card = state.approvals[approvalId];
       if (!card || card.status === "approved") return;
@@ -124,36 +283,26 @@
           id: "post-" + Date.now(),
           title: card.bannerHeadline,
           body: card.googlePostCopy,
-          date: "Just now · Approved via Petra",
+          date: "Just now · Approved in Petra",
           status: "Live on Google Maps",
           views: 1
         });
-        state.activeLoopNodes = ["machu", "petra", "angkor", "greenwich"];
-        state.bots.angkor.statusLabel = "Promo banner live";
         logDecision({
           bot: "Petra",
-          task: "Execute Approved Play · Lunch Counter-Offer",
+          task: "Execute Approved Play · 15-Min £12 Express Lunch",
           chosen: "DISPATCH_ANGKOR_AND_GREENWICH",
           scores: [
             { label: "DISPATCH_ANGKOR_AND_GREENWICH", prob: 0.99 },
-            { label: "HOLD_FOR_SCHEDULE", prob: 0.01 }
+            { label: "HOLD_SCHEDULE", prob: 0.01 }
           ]
         });
         state.chatMessages.push({
-          id: "msg-" + Date.now(),
+          id: "rcpt-" + Date.now(),
           sender: "petra",
           time: nowTime(),
-          text: "Done! Angkor published the 15-Min Express Charcoal Lunch banner on your live menu, and Greenwich posted the matching offer to Google Maps.",
-          openui: {
-            type: "action-receipt",
-            title: "Play Published Across 2 Specialists",
-            links: [
-              { label: "Preview Banner on Angkor", view: "angkor" },
-              { label: "View Google Post on Greenwich", view: "greenwich" }
-            ]
-          }
+          text: "Done! **Angkor** added the **15-Min £12 Express Lunch** hero banner to your interactive menu, and **Greenwich** published the matching offer to Google Maps. Tap **Test Interactive Menu** above to see it live."
         });
-        addToast("Approved: Express Lunch live on Angkor & Greenwich");
+        addToast("Approved: 15-Min £12 Express Lunch live on Angkor & Greenwich");
       } else if (approvalId === "app-review-2star") {
         const rev = state.reviews.find((r) => r.id === card.reviewId);
         if (rev) {
@@ -161,45 +310,36 @@
           rev.reply = card.replyDraft;
           rev.decisionNote = "Owner-approved de-escalation published via Greenwich";
         }
-        state.bots.greenwich.status = "done";
-        state.bots.greenwich.statusLabel = "All reviews replied";
-        state.activeLoopNodes = ["greenwich", "petra"];
         logDecision({
           bot: "Greenwich",
           task: "Publish Owner-Approved 2★ Reply",
           chosen: "POST_REPLY_VERIFIED",
           scores: [
             { label: "POST_REPLY_VERIFIED", prob: 0.99 },
-            { label: "RECHECK_TONE", prob: 0.01 }
+            { label: "HOLD_TONE", prob: 0.01 }
           ]
         });
         state.chatMessages.push({
-          id: "msg-" + Date.now(),
+          id: "rcpt-" + Date.now(),
           sender: "petra",
           time: nowTime(),
-          text: "Sent! Greenwich published your de-escalation reply to Marcus T.'s 2★ review on Google Maps and logged the complimentary mint tea & baklava note for your front-of-house team.",
-          openui: {
-            type: "action-receipt",
-            title: "Google Maps Reply Published",
-            links: [{ label: "View Updated Review on Greenwich", view: "greenwich" }]
-          }
+          text: "Sent! **Greenwich** posted your de-escalation reply to Marcus T.'s 2★ review on Google Maps and noted the complimentary mint tea & baklava for your team."
         });
-        addToast("Approved: Reply sent to Marcus T. on Google Maps");
+        addToast("Approved: Reply posted to Marcus T. on Google Maps");
       } else {
-        // Dynamic user-requested approval card (e.g. weekend mezze post)
-        state.googlePosts.unshift({
-          id: "post-" + Date.now(),
-          title: card.bannerHeadline || card.title,
-          body: card.googlePostCopy || card.summary,
-          date: "Just now · Approved via Petra",
-          status: "Live on Google Maps",
-          views: 1
-        });
         state.livePromoBanner = {
           headline: card.bannerHeadline || card.title,
           subtext: card.bannerSubtext || card.summary,
           launchedAt: nowTime()
         };
+        state.googlePosts.unshift({
+          id: "post-" + Date.now(),
+          title: card.bannerHeadline || card.title,
+          body: card.googlePostCopy || card.summary,
+          date: "Just now · Approved in Petra",
+          status: "Live on Google Maps",
+          views: 1
+        });
         logDecision({
           bot: "Petra",
           task: `Execute Approved Play · ${card.title}`,
@@ -211,8 +351,6 @@
         });
         addToast(`Approved: ${card.title}`);
       }
-
-      updatePendingBadges();
       emit();
     },
 
@@ -220,7 +358,6 @@
       const card = state.approvals[approvalId];
       if (!card) return;
       card.status = "skipped";
-      updatePendingBadges();
       logDecision({
         bot: "Petra",
         task: `Owner Skipped · ${card.taskId}`,
@@ -253,123 +390,149 @@
       emit();
     },
 
-    // Pitch Machu's counter-offer from Machu view straight into Petra
-    pitchCounterOfferToPetra() {
-      state.activeView = "petra";
-      if (state.approvals["app-lunch-promo"].status !== "approved") {
-        addToast("Jumped to Petra's 1-tap Approval Card");
-      } else {
-        addToast("Counter-offer is already live on Angkor & Greenwich");
-      }
-      emit();
-    },
-
-    // Owner Chat Prompt Handler
-    sendOwnerPrompt(rawText) {
+    // Unified Owner Input Handler (Onboarding Q1→Q3 + Ongoing Chat)
+    sendOwnerMessage(rawText) {
       const text = rawText.trim();
       if (!text) return;
 
       state.chatMessages.push({
-        id: "msg-u-" + Date.now(),
+        id: "u-" + Date.now(),
         sender: "owner",
         time: nowTime(),
         text
       });
 
+      // --- ONBOARDING STEP 1 -> 2 ---
+      if (state.onboardingStep === 1) {
+        const parts = text.split(/—|-|,/).map((p) => p.trim()).filter(Boolean);
+        state.restaurantDisplay = parts[0] || "Saffron & Cedar";
+        state.neighborhoodDisplay = parts.slice(1).join(", ") || "Soho, London";
+        state.onboardingStep = 2;
+
+        logDecision({
+          bot: "Petra",
+          task: "Onboarding Q1 · Entity Extraction",
+          chosen: "PROCEED_TO_MENU_MAPS_Q2",
+          scores: [
+            { label: "PROCEED_TO_MENU_MAPS_Q2", prob: 0.98 },
+            { label: "CLARIFY_LOCATION", prob: 0.02 }
+          ],
+          latencyMs: 181
+        });
+
+        state.chatMessages.push({
+          id: "ob-q2-" + Date.now(),
+          sender: "petra",
+          time: nowTime(),
+          text: `Lovely — setting up **${state.restaurantDisplay}** in **${state.neighborhoodDisplay}**.\n\n**Next:** share your current menu (PDF or link) and Google Maps listing so my background squad can get to work right away.`
+        });
+        emit();
+        return;
+      }
+
+      // --- ONBOARDING STEP 2 -> 3 (Trigger Background Squad Progress Pills) ---
+      if (state.onboardingStep === 2) {
+        state.onboardingStep = 3;
+        state.bgStatus = { machu: "running", angkor: "running", greenwich: "running" };
+
+        logDecision({
+          bot: "Petra",
+          task: "Onboarding Q2 · Dispatch 3 Background Specialists",
+          chosen: "FAN_OUT_MACHU_ANGKOR_GREENWICH",
+          scores: [
+            { label: "FAN_OUT_MACHU_ANGKOR_GREENWICH", prob: 0.99 },
+            { label: "REQUEST_CLEARER_PDF", prob: 0.01 }
+          ],
+          latencyMs: 196
+        });
+
+        state.chatMessages.push({
+          id: "ob-bg-" + Date.now(),
+          sender: "petra",
+          time: nowTime(),
+          text: "Got both! Your squad is working quietly in the background right now. While they finish (~10s), **one last question to set your guardrails:** how should we handle reviews, promos, and allergy/Kosher tags?",
+          openui: { type: "bg-progress" }
+        });
+        emit();
+        return;
+      }
+
+      // --- ONBOARDING STEP 3 -> 4 (Deliver 3 Attributed OpenUI Cards) ---
+      if (state.onboardingStep === 3) {
+        state.guardrailsText = text;
+        deliverSquadCards();
+        return;
+      }
+
+      // --- ONGOING POST-ONBOARDING CHAT ---
       const lower = text.toLowerCase();
 
-      if (lower.includes("lamb") && (lower.includes("sold out") || lower.includes("out") || lower.includes("86"))) {
+      if (lower.includes("lamb") && (lower.includes("sold out") || lower.includes("out") || lower.includes("stock"))) {
         const lamb = state.dishes.find((d) => d.id === "dish-lamb");
         const willBeSoldOut = lamb ? !lamb.soldOut : true;
         if (lamb) lamb.soldOut = willBeSoldOut;
 
         logDecision({
           bot: "Petra",
-          task: "Intent Route · Menu Availability Update",
+          task: "Intent Route · Live Menu Availability",
           chosen: "ROUTE_ANGKOR_INSTANT",
           scores: [
-            { label: "ROUTE_ANGKOR_INSTANT", prob: 0.97 },
-            { label: "REQUIRE_APPROVAL", prob: 0.02 },
-            { label: "CLARIFY_ITEM", prob: 0.01 }
+            { label: "ROUTE_ANGKOR_INSTANT", prob: 0.98 },
+            { label: "REQUIRE_APPROVAL", prob: 0.02 }
           ]
         });
-        state.activeLoopNodes = ["petra", "angkor"];
+
         state.chatMessages.push({
-          id: "msg-p-" + Date.now(),
+          id: "p-" + Date.now(),
           sender: "petra",
           time: nowTime(),
           text: willBeSoldOut
-            ? "Updated! Angkor just marked **Charcoal Lamb Platter (£19.50)** as Sold Out on your live interactive menu and is recommending **Saffron Chicken Shish** as the charcoal alternative."
-            : "Back in stock! Angkor re-enabled **Charcoal Lamb Platter (£19.50)** on your live interactive menu.",
-          openui: {
-            type: "action-receipt",
-            title: willBeSoldOut ? "Angkor Menu Synced · Item Sold Out" : "Angkor Menu Synced · Back In Stock",
-            links: [{ label: "Inspect on Angkor Menu", view: "angkor" }]
-          }
+            ? "Updated! **Angkor** marked **Charcoal Lamb Platter (£19.50)** as **Sold Out** on your live menu and is highlighting **Saffron Chicken Shish** instead."
+            : "Back in stock! **Angkor** re-enabled **Charcoal Lamb Platter (£19.50)** on your live menu.",
+          openui: { type: "angkor-preview" }
         });
-        addToast(willBeSoldOut ? "Charcoal Lamb Platter marked Sold Out on Angkor" : "Charcoal Lamb Platter back in stock");
-      } else if (lower.includes("gap") || lower.includes("competitor") || lower.includes("rival") || lower.includes("machu")) {
+        addToast(willBeSoldOut ? "Charcoal Lamb Platter marked Sold Out" : "Charcoal Lamb Platter back in stock");
+      } else if (lower.includes("pulse") || lower.includes("competitor") || lower.includes("rival") || lower.includes("gap")) {
         logDecision({
           bot: "Petra",
-          task: "Intent Route · Competitor Gap Brief",
+          task: "Intent Route · Weekly Competitor Pulse",
           chosen: "ROUTE_MACHU_BRIEF",
           scores: [
-            { label: "ROUTE_MACHU_BRIEF", prob: 0.98 },
-            { label: "ROUTE_GREENWICH", prob: 0.01 },
-            { label: "GENERAL_CHAT", prob: 0.01 }
+            { label: "ROUTE_MACHU_BRIEF", prob: 0.97 },
+            { label: "GENERAL_CHAT", prob: 0.03 }
           ]
         });
-        state.activeLoopNodes = ["machu", "petra"];
         state.chatMessages.push({
-          id: "msg-p-" + Date.now(),
+          id: "p-" + Date.now(),
           sender: "petra",
           time: nowTime(),
-          text: "Here is Machu's 1-screen Soho competitor gap snapshot (backed by 269 rival reviews & Deliveroo/Uber Eats checks):",
-          openui: {
-            type: "machu-gap-card"
-          }
+          text: "Here is **Machu's** latest Soho competitor pulse (Google Maps + UK Deliveroo/Uber Eats):",
+          openui: { type: "machu-dossier" }
         });
-      } else if (lower.includes("review") || lower.includes("google") || lower.includes("greenwich") || lower.includes("rave")) {
-        logDecision({
-          bot: "Petra",
-          task: "Intent Route · Review Sentiment Pulse",
-          chosen: "ROUTE_GREENWICH_SUMMARY",
-          scores: [
-            { label: "ROUTE_GREENWICH_SUMMARY", prob: 0.96 },
-            { label: "ROUTE_MACHU", prob: 0.03 },
-            { label: "GENERAL_CHAT", prob: 0.01 }
-          ]
-        });
-        state.activeLoopNodes = ["greenwich", "petra"];
+      } else if (lower.includes("menu") && (lower.includes("open") || lower.includes("test") || lower.includes("preview"))) {
+        state.angkorModalOpen = true;
         state.chatMessages.push({
-          id: "msg-p-" + Date.now(),
+          id: "p-" + Date.now(),
           sender: "petra",
           time: nowTime(),
-          text: "Greenwich reports **4.7 ★ across 214 reviews** (+0.2 in 60 days). Top raved dishes synced to Angkor this week: **Smoky Charcoal Hummus** (11 mentions) and **Charcoal Lamb Platter** (9 mentions).",
-          openui: {
-            type: "action-receipt",
-            title: "Greenwich Live Review Pulse",
-            links: [{ label: "Open Greenwich Reviews & Profile", view: "greenwich" }]
-          }
+          text: "Opening **Angkor's** interactive menu preview for you — test languages, voice/group filtering, and dish raves, then close right back into our chat."
         });
       } else {
-        // Draft a custom 1-tap Approval Card
         const newId = "app-custom-" + Date.now();
         state.approvals[newId] = {
           id: newId,
           sourceBot: "petra",
-          title: "Publish Custom Promo / Update",
+          title: "Custom Promo / Storefront Update",
           taskId: "task-" + Math.floor(206 + Math.random() * 80),
           category: "Owner-Requested Play",
           status: "pending",
-          summary: `Drafted from your message: "${text}"`,
+          summary: `Prepared from your request: "${text}"`,
           bannerHeadline: text.length > 52 ? text.slice(0, 52) + "…" : text,
-          bannerSubtext: "Live on Saffron & Cedar's Angkor menu & Google Maps profile.",
-          googlePostCopy: `Saffron & Cedar Soho — ${text}. Visit us at 42 Berwick St or browse our interactive menu.`,
-          targets: ["Angkor Menu Banner", "Greenwich Google Post"],
+          bannerSubtext: "Synced to Angkor's live menu banner & Greenwich's Google Maps profile.",
+          googlePostCopy: `${state.restaurantDisplay} (${state.neighborhoodDisplay}) — ${text}.`,
+          targets: ["Angkor Menu Banner", "Greenwich Google Maps Post"],
           decisionConfidence: 0.95
         };
-        updatePendingBadges();
         logDecision({
           bot: "Petra",
           task: "Guardrail Gate · Custom Promo Draft",
@@ -380,21 +543,18 @@
           ]
         });
         state.chatMessages.push({
-          id: "msg-p-" + Date.now(),
+          id: "p-" + Date.now(),
           sender: "petra",
           time: nowTime(),
-          text: "Got it — I drafted a ready-to-publish update for Angkor and Greenwich. Review and tap Approve when you're ready:",
-          openui: {
-            type: "approval",
-            approvalId: newId
-          }
+          text: "Drafted! Review and tap **Approve & Publish** to push this across Angkor and Greenwich:",
+          openui: { type: "custom-approval", approvalId: newId }
         });
       }
 
       emit();
     },
 
-    // Angkor Controls
+    // Angkor Interactive Modal Controls
     setAngkorLang(lang) {
       state.angkorLang = lang;
       logDecision({
@@ -412,7 +572,6 @@
 
     triggerVoiceDemo() {
       state.angkorVoiceActive = true;
-      // Automatically activate the group preset if in EN, or nutFree + halal in AR
       if (state.angkorLang === "en") {
         state.angkorFilters.groupPreset = true;
         state.angkorFilters.nutFree = true;
@@ -432,14 +591,14 @@
           { label: "DISH_DETAIL_LOOKUP", prob: 0.02 },
           { label: "GENERAL_GREETING", prob: 0.01 }
         ],
-        latencyMs: 204
+        latencyMs: 202
       });
-      addToast("Angkor voice filter applied in " + state.languages[state.angkorLang].label);
+      addToast("Voice filter applied in " + state.languages[state.angkorLang].label);
       emit();
       setTimeout(() => {
         state.angkorVoiceActive = false;
         emit();
-      }, 2800);
+      }, 2600);
     },
 
     toggleAngkorFilter(key) {
@@ -456,7 +615,7 @@
           { label: "EVAL_DISH_COMPATIBILITY", prob: 0.99 },
           { label: "FLAG_ALLERGEN_WARN", prob: 0.01 }
         ],
-        latencyMs: 182
+        latencyMs: 183
       });
       emit();
     },
@@ -469,16 +628,6 @@
         vegan: false,
         groupPreset: false
       };
-      emit();
-    },
-
-    openDishModal(dishId) {
-      state.selectedDishId = dishId;
-      emit();
-    },
-
-    closeDishModal() {
-      state.selectedDishId = null;
       emit();
     }
   };

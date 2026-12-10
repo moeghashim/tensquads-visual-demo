@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tensquads MVP — Saffron &amp; Cedar Visual Demo</title>
+  <title>tensquads — Petra Owner Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -18,23 +18,26 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation">☰</button>
-        <a href="#petra" class="brand-link" data-nav="petra" aria-label="tensquads home">
+        <a href="#top" class="brand-link" aria-label="tensquads">
           <img src="./assets/wordmark-light.svg" alt="tensquads" class="wordmark-light" />
           <img src="./assets/wordmark-dark.svg" alt="tensquads" class="wordmark-dark" />
         </a>
         <span class="workspace-divider" aria-hidden="true"></span>
-        <div class="workspace-pill">
+        <div class="workspace-pill" id="workspace-pill">
           <span class="live-dot" aria-hidden="true"></span>
-          <span>Saffron &amp; Cedar</span>
-          <span class="sub">· Soho, London</span>
+          <span id="workspace-name">New Restaurant</span>
+          <span class="sub" id="workspace-sub">· Onboarding with Petra</span>
         </div>
       </div>
 
       <div class="topbar-right">
+        <button type="button" class="btn btn-soft btn-sm" id="onboarding-shortcut-btn">
+          Skip to Onboarded State →
+        </button>
+
         <button type="button" class="d1-toggle" id="d1-toggle" aria-pressed="false" aria-controls="inspector-drawer">
           <span>Inspect Decision 1</span>
-          <span class="mono-tag" id="d1-latency-tag">186ms · 0 tok</span>
+          <span class="mono-tag" id="d1-latency-tag">184ms · 0 tok</span>
         </button>
 
         <div class="segmented" role="radiogroup" aria-label="Theme">
@@ -44,13 +47,10 @@
       </div>
     </header>
 
-    <!-- Body Grid -->
+    <!-- Single-Interface Petra Body + Optional Decision 1 Inspector -->
     <div class="app-body">
-      <aside class="sidebar" id="sidebar" aria-label="Squad navigation"></aside>
+      <main class="petra-stage" id="petra-stage" aria-label="Petra conversation"></main>
 
-      <main class="main-viewport" id="main-viewport" tabindex="-1"></main>
-
-      <!-- Optional Toggleable Gemini Decision 1 Inspector -->
       <aside class="inspector-drawer" id="inspector-drawer" aria-label="Gemini Decision 1 Inspector">
         <div class="inspector-head">
           <div style="display:flex;align-items:center;gap:8px;">
@@ -64,21 +64,29 @@
     </div>
   </div>
 
-  <!-- Native Modal 1: Angkor Visual Ingredient & Allergen Breakdown -->
-  <dialog id="dish-dialog" class="ts-dialog" closedby="any" aria-labelledby="dish-dialog-title">
+  <!-- Native Modal 1: Angkor Interactive Menu Preview (Launched from Petra's Card) -->
+  <dialog id="angkor-dialog" class="ts-dialog ts-dialog-wide" closedby="any" aria-labelledby="angkor-dialog-title">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="dish-dialog-title" style="margin:0;font-size:16px;font-weight:600;color:var(--ts-text-emphasis);"></h2>
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="squad-avatar sm">
+            <img src="./assets/angkor.webp" alt="Angkor" />
+            <span class="status-dot done"></span>
+          </span>
+          <div style="min-width:0;">
+            <h2 id="angkor-dialog-title" style="margin:0;font-size:15.5px;font-weight:600;color:var(--ts-text-emphasis);">
+              Angkor · Interactive Menu Preview
+            </h2>
+            <div style="font-size:12px;color:var(--ts-text-secondary);">
+              Showcase &amp; Discovery Only (No Ordering / No Cart in MVP)
+            </div>
+          </div>
+        </div>
         <form method="dialog">
-          <button type="submit" value="close" class="btn btn-soft btn-sm" aria-label="Close">✕</button>
+          <button type="submit" value="close" class="btn btn-soft btn-sm" aria-label="Back to Petra">✕ Back to Petra</button>
         </form>
       </div>
-      <div class="dialog-body" id="dish-dialog-body"></div>
-      <div class="dialog-foot">
-        <form method="dialog">
-          <button type="submit" value="close" class="btn btn-primary btn-sm" autofocus>Close Preview</button>
-        </form>
-      </div>
+      <div class="dialog-body" id="angkor-dialog-body"></div>
     </div>
   </dialog>
 
@@ -91,7 +99,7 @@
       </div>
       <div class="dialog-body">
         <label for="edit-draft-textarea" style="font-size:12.5px;font-weight:500;color:var(--ts-text-secondary);">
-          Adjust the copy before approving (updates both Angkor &amp; Greenwich targets):
+          Adjust the copy before approving:
         </label>
         <textarea
           id="edit-draft-textarea"
